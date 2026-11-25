@@ -9,12 +9,12 @@
     </div>
 
     {{-- Navigation  --}}
-    <nav class="mt-6 flex flex-col px-5 pb-6">
-        @php
-            $navBase = 'flex h-14 w-fit items-center gap-2 rounded-full px-4 text-sm font-medium tracking-[0.1px] transition-colors';
-            $navActive = 'bg-[#3d3a4a] text-[#e6e0e9]';
-            $navIdle = 'text-[#cac4d0] hover:bg-white/[0.08] hover:text-[#e6e0e9]';
-        @endphp
+    <nav class="mt-6 flex flex-col gap-1 px-5 pb-6">
+@php
+    $navBase = 'flex h-14 w-full items-center gap-2 rounded-full px-4 text-sm font-medium tracking-[0.1px] transition-colors';
+    $navActive = 'bg-[#3d3a4a] text-[#e6e0e9]';
+    $navIdle = 'text-[#cac4d0] hover:bg-white/[0.08] hover:text-[#e6e0e9]';
+@endphp
 
         {{-- Home --}}
         <a href="/" class="{{ $navBase }} {{ request()->is('/') ? $navActive : $navIdle }}">
