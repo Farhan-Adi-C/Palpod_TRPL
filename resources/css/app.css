@@ -1,10 +1,13 @@
 @import 'tailwindcss';
+@import 'material-symbols/rounded.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Jost', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Roboto', 'Jost', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Bodoni Moda', 'Didot', 'Times New Roman', serif;
 
@@ -23,6 +26,40 @@
     --color-brand: #6a38f3;
     --color-lime: #dcfe00;
     --color-cream: #f4f0c8;
+}
+
+:root {
+    color-scheme: light;
+    --adm-canvas: #f3f1f6;
+    --adm-panel: #ffffff;
+    --adm-card: #f8f7fb;
+    --adm-elevated: #ece8f3;
+    --adm-border: #dcd6e8;
+    --adm-text: #181421;
+    --adm-text-muted: #4b4559;
+    --adm-text-subtle: #645d75;
+    --adm-accent: #6a38f3;
+    --adm-accent-hover: #5828dc;
+    --adm-on-accent: #ffffff;
+    --adm-accent-soft: rgba(106, 56, 243, 0.12);
+    --adm-stripe: rgba(106, 56, 243, 0.16);
+}
+
+.dark {
+    color-scheme: dark;
+    --adm-canvas: #141218;
+    --adm-panel: #0f0d13;
+    --adm-card: #1d1b22;
+    --adm-elevated: #2b2930;
+    --adm-border: #36343b;
+    --adm-text: #f3eff7;
+    --adm-text-muted: #d2ccd8;
+    --adm-text-subtle: #b4aebd;
+    --adm-accent: #d0bcff;
+    --adm-accent-hover: #dccdff;
+    --adm-on-accent: #381e72;
+    --adm-accent-soft: rgba(208, 188, 255, 0.16);
+    --adm-stripe: rgba(208, 188, 255, 0.18);
 }
 
 @layer base {
@@ -47,5 +84,53 @@
 
     .poster-serif {
         font-family: var(--font-display);
+    }
+
+    .material-symbols-rounded {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        user-select: none;
+    }
+
+    .icon-filled {
+        font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .chart-hatched {
+        background-image: repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 5px,
+            var(--adm-stripe) 5px,
+            var(--adm-stripe) 9px
+        );
+    }
+
+    .custom-scrollbar {
+        scrollbar-gutter: stable;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: var(--adm-border);
+        border-radius: 9999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: var(--adm-text-subtle);
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        .custom-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: var(--adm-border) transparent;
+        }
     }
 }

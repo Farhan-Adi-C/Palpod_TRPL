@@ -1,125 +1,145 @@
 @extends('layouts.app')
 
-@section('title', 'Palpod - New Realese')
+@section('title', 'Palpod - New Release')
 
 @section('topbar')
     @include('components.topbar-new-release')
 @endsection
 
 @section('content')
-    {{-- Font untuk badge EPS  --}}
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-
-    @php
-
-        $hero = ['id' => 'nHlRu9JUhFo', 'eps' => 1, 'title' => 'Palpod is Back!'];
-
-        $allPodcasts = [
-            ['id' => 'nHlRu9JUhFo', 'eps' => 1],
-            ['id' => 'nHlRu9JUhFo', 'eps' => 2],
-            ['id' => 'nHlRu9JUhFo', 'eps' => 3],
-            ['id' => 'nHlRu9JUhFo', 'eps' => 4],
-            ['id' => 'nHlRu9JUhFo', 'eps' => 5],
-            ['id' => 'nHlRu9JUhFo', 'eps' => 6],
-            ['id' => 'nHlRu9JUhFo', 'eps' => 7],
-            ['id' => 'nHlRu9JUhFo', 'eps' => 8],
-        ];
-
-        $thumb = fn ($id, $size = 'maxresdefault') => "https://i.ytimg.com/vi/{$id}/{$size}.jpg";
-        $watch = fn ($id) => "https://www.youtube.com/watch?v={$id}";
-    @endphp
-
     {{-- ============ Featured / Hero ============ --}}
-    <section class="relative mb-8 h-[360px] overflow-hidden rounded-[28px] bg-[#2b2930] sm:h-[440px] lg:h-[420px]">
-        <img src="{{ $thumb($hero['id']) }}"
-             onerror="this.onerror=null;this.src='{{ $thumb($hero['id'], 'hqdefault') }}'"
-             alt="{{ $hero['title'] }}" class="h-full w-full object-cover">
+    @if ($featuredPodcast !== null && $search === '')
+        <section class="relative mb-8 h-[340px] overflow-hidden rounded-[28px] bg-[#2b2930] sm:h-[420px]">
+            <img src="{{ $featuredPodcast->resolvedThumbnailUrl('maxresdefault') }}"
+                 onerror="this.onerror=null;this.src='{{ $featuredPodcast->resolvedThumbnailUrl('hqdefault') }}'"
+                 alt="{{ $featuredPodcast->title }}"
+                 fetchpriority="high"
+                 class="h-full w-full object-cover">
 
-        {{-- Overlay gelap --}}
-        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-transparent"></div>
+            {{-- Overlay gelap --}}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/55 via-transparent to-transparent"></div>
 
-        {{-- Konten --}}
-        <div class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
-            <h2 class="text-3xl font-medium leading-tight text-white sm:text-[40px] sm:leading-[48px]">{{ $hero['title'] }}</h2>
-            <p class="text-xs tracking-[0.4px] text-[#e6e0e9]">Dari Vakum ke Rencana Gila Selanjutnya</p>
+            {{-- Konten --}}
+            <div class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
+                <h2 class="text-3xl font-medium leading-tight text-white sm:text-[40px] sm:leading-[48px]">
+                    {{ $featuredPodcast->title }}
+                </h2>
+                @if (! empty($featuredPodcast->subtitle))
+                    <p class="mt-1 text-xs tracking-[0.4px] text-[#e6e0e9]">{{ $featuredPodcast->subtitle }}</p>
+                @endif
 
-            {{-- Chips --}}
-            <div class="mt-2 flex flex-wrap items-center gap-2.5">
-                <span class="flex h-8 items-center gap-2 rounded-lg bg-[#1d1b20]/90 px-3 text-sm font-medium tracking-[0.1px] text-white">
-                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/>
-                    </svg>
-                    17 Oktober 2025
-                </span>
-                <span class="flex h-8 items-center gap-2 rounded-lg bg-[#1d1b20]/90 px-3 text-sm font-medium tracking-[0.1px] text-white">
-                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
-                    </svg>
-                    19 mins
-                </span>
+                {{-- Chips --}}
+                <div class="mt-2.5 flex flex-wrap items-center gap-2.5">
+                    @if ($featuredPodcast->published_at !== null)
+                        <span class="flex h-8 items-center gap-2 rounded-lg bg-[#1d1b20]/90 px-3 text-sm font-medium tracking-[0.1px] text-white">
+                            <span class="material-symbols-rounded !text-[16px]">calendar_today</span>
+                            {{ $featuredPodcast->published_at->translatedFormat('d F Y') }}
+                        </span>
+                    @endif
+                    @if ($featuredPodcast->duration_seconds > 0)
+                        <span class="flex h-8 items-center gap-2 rounded-lg bg-[#1d1b20]/90 px-3 text-sm font-medium tracking-[0.1px] text-white">
+                            <span class="material-symbols-rounded !text-[16px]">schedule</span>
+                            {{ $featuredPodcast->formattedDuration() }}
+                        </span>
+                    @endif
+                </div>
+
+                {{-- Play button --}}
+                <div class="mt-3">
+                    <a href="{{ route('podcast.show', $featuredPodcast->slug) }}"
+                       class="inline-flex h-14 items-center gap-2 rounded-full bg-[#d0bcff] px-7 text-sm font-medium tracking-[0.1px] text-[#381e72] transition-colors hover:bg-[#dccdff]">
+                        <span class="material-symbols-rounded icon-filled">play_arrow</span>
+                        Play Episode
+                    </a>
+                </div>
             </div>
+        </section>
+    @endif
 
-            {{-- Split button: Play + More --}}
-            <div class="mt-2 flex items-center gap-0.5">
-                <a href="{{ route('podcast.show', 1) }}"
-                   class="flex h-14 items-center gap-2 rounded-l-[28px] rounded-r-[4px] bg-[#d0bcff] px-6 text-sm font-medium tracking-[0.1px] text-[#381e72] transition-colors hover:bg-[#dccdff]">
-                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                    </svg>
-                    Play
+    {{-- ============ Filter & Sort Header ============ --}}
+    <section class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+            <h1 class="text-xl font-medium text-[#e6e0e9] sm:text-2xl">
+                @if ($search !== '')
+                    Hasil pencarian "{{ $search }}"
+                @else
+                    Semua Episode Video
+                @endif
+            </h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+            @if ($search !== '')
+                <a href="{{ route('new-release') }}"
+                   class="inline-flex h-9 items-center rounded-full border border-[#36343b] px-3.5 text-xs text-[#cac4d0] hover:text-white">
+                    Reset Pencarian
                 </a>
-                <button type="button" aria-label="More"
-                        class="flex h-14 w-14 items-center justify-center rounded-l-[4px] rounded-r-[28px] bg-[#d0bcff] text-[#381e72] transition-colors hover:bg-[#dccdff]">
-                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                    </svg>
-                </button>
+            @endif
+
+            <div class="inline-flex rounded-full bg-[#211f26] p-1 text-xs">
+                <a href="{{ route('new-release', array_filter(['q' => $search, 'sort' => 'latest'])) }}"
+                   class="rounded-full px-4 py-1.5 font-medium transition-colors {{ $sort === 'latest' ? 'bg-[#d0bcff] text-[#381e72]' : 'text-[#cac4d0] hover:text-white' }}">
+                    Terbaru
+                </a>
+                <a href="{{ route('new-release', array_filter(['q' => $search, 'sort' => 'popular'])) }}"
+                   class="rounded-full px-4 py-1.5 font-medium transition-colors {{ $sort === 'popular' ? 'bg-[#d0bcff] text-[#381e72]' : 'text-[#cac4d0] hover:text-white' }}">
+                    Terpopuler
+                </a>
             </div>
         </div>
     </section>
 
     {{-- ============ Daftar Podcast ============ --}}
-
-    <style>
-        .podcast-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-        }
-        @media (min-width: 640px) {
-            .podcast-grid {
-                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-                gap: 12px;
-            }
-        }
-        .podcast-card {
-            position: relative;
-            display: block;
-            aspect-ratio: 16 / 9;
-            overflow: hidden;
-            border-radius: 16px;
-            background: #211f26;
-        }
-        .podcast-card img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform .2s ease;
-        }
-        .podcast-card:hover img { transform: scale(1.04); }
-    </style>
-
     <section class="mb-8">
-        <div class="podcast-grid">
-            @foreach ($allPodcasts as $video)
-                <a href="{{ route('podcast.show', 1) }}" class="podcast-card">
-                    <img src="{{ $thumb($video['id']) }}"
-                         onerror="this.onerror=null;this.src='{{ $thumb($video['id'], 'hqdefault') }}'"
-                         alt="Episode {{ $video['eps'] }}" loading="lazy">
-                </a>
-            @endforeach
-        </div>
+        @if ($podcasts->isNotEmpty())
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                @foreach ($podcasts as $video)
+                    <a href="{{ route('podcast.show', $video->slug) }}"
+                       class="group overflow-hidden rounded-2xl border border-[#2b2930] bg-[#1d1b20] transition-colors hover:border-[#d0bcff]/40">
+                        <div class="relative aspect-video w-full overflow-hidden bg-[#211f26]">
+                            <img src="{{ $video->resolvedThumbnailUrl('maxresdefault') }}"
+                                 onerror="this.onerror=null;this.src='{{ $video->resolvedThumbnailUrl('hqdefault') }}'"
+                                 alt="{{ $video->title }}"
+                                 loading="lazy"
+                                 class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105">
+                        </div>
+                        <div class="p-3.5">
+                            <div class="flex items-center gap-2 text-[11px] text-[#cac4d0]">
+                                @if ($video->episode_number !== null)
+                                    <span class="rounded bg-[#2b2930] px-1.5 py-0.5 font-semibold text-[#d0bcff]">
+                                        EPS {{ $video->episode_number }}
+                                    </span>
+                                @endif
+                                <span>{{ $video->published_at?->translatedFormat('d M Y') ?? '-' }}</span>
+                                @if ($video->duration_seconds > 0)
+                                    <span>• {{ $video->formattedDuration() }}</span>
+                                @endif
+                            </div>
+                            <h3 class="mt-2 line-clamp-2 text-sm font-medium text-[#e6e0e9] group-hover:text-white">
+                                {{ $video->title }}
+                            </h3>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+
+            @if ($podcasts->hasPages())
+                <div class="mt-8">
+                    {{ $podcasts->links() }}
+                </div>
+            @endif
+        @else
+            <div class="rounded-2xl border border-dashed border-[#36343b] bg-[#1d1b20] px-6 py-12 text-center">
+                <p class="text-sm font-medium text-[#e6e0e9]">Belum ada episode video yang cocok.</p>
+                <p class="mt-1 text-xs text-[#938f99]">
+                    @if ($search !== '')
+                        Coba gunakan kata kunci lain atau reset pencarian.
+                    @else
+                        Episode yang diterbitkan oleh tim Palpod akan tampil di halaman ini.
+                    @endif
+                </p>
+            </div>
+        @endif
     </section>
 @endsection
