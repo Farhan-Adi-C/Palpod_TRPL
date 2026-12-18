@@ -16,7 +16,7 @@
     <div class="flex items-center px-3.5 pt-7">
         <a href="{{ route('admin.dashboard') }}"
            class="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden pl-2 transition-[opacity,width] duration-200 ease-out lg:group-[.sidebar-hidden]/body:w-0 lg:group-[.sidebar-hidden]/body:flex-none lg:group-[.sidebar-hidden]/body:pl-0 lg:group-[.sidebar-hidden]/body:opacity-0">
-            <img src="{{ asset('images/logo/logo_palpod.png') }}" alt="Logo Palpod" class="h-8 w-auto shrink-0 rounded-lg bg-[#141218] px-1.5 py-1 dark:bg-transparent dark:p-0">
+            <img src="{{ asset('images/logo/palpod_outline.png') }}" alt="Logo Palpod" class="h-12 w-auto shrink-0 rounded-lg  px-1.5 py-1 dark:bg-transparent dark:p-0">
            
         </a>
 
@@ -24,7 +24,7 @@
                 data-admin-sidebar-toggle
                 aria-label="Toggle sidebar"
                 title="Toggle Sidebar"
-                class="flex h-11 w-12 shrink-0 items-center justify-center rounded-xl text-[var(--adm-text-muted)] transition-colors hover:text-[var(--adm-text)]">
+                class="flex h-11 w-12 shrink-0 items-center justify-center rounded-xl text-[var(--adm-text-muted)] transition-colors hover:bg-[var(--adm-elevated)] hover:text-[var(--adm-text)]">
             <span class="material-symbols-rounded !text-[20px]">grid_layout_side</span>
         </button>
     </div>

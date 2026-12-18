@@ -21,6 +21,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="group/body min-h-screen overflow-hidden bg-[var(--adm-canvas)] font-['Roboto',sans-serif] text-[var(--adm-text)] antialiased transition-colors duration-200">
+    <script>
+        if (localStorage.getItem('palpod-admin-sidebar') === 'hidden') {
+            document.body.classList.add('sidebar-hidden');
+        }
+    </script>
 
     {{-- Admin Sidebar --}}
     <x-admin.sidebar />
@@ -81,10 +86,40 @@
             }
 
             function toggleSidebar() {
-                body.classList.toggle(desktop.matches ? 'sidebar-hidden' : 'sidebar-open');
+                if (desktop.matches) {
+                    var isHidden = body.classList.toggle('sidebar-hidden');
+                    localStorage.setItem('palpod-admin-sidebar', isHidden ? 'hidden' : 'open');
+                } else {
+                    body.classList.toggle('sidebar-open');
+                }
+            }
+
+            function setNotificationDrawer(open) {
+                var drawer = document.querySelector('[data-notification-drawer]');
+                var backdrop = document.querySelector('[data-notification-backdrop]');
+                if (!drawer || !backdrop) {
+                    return;
+                }
+                drawer.classList.toggle('translate-x-full', !open);
+                drawer.setAttribute('aria-hidden', String(!open));
+                backdrop.classList.toggle('pointer-events-none', !open);
+                backdrop.classList.toggle('opacity-0', !open);
+                backdrop.classList.toggle('opacity-100', open);
             }
 
             document.addEventListener('click', function (e) {
+                if (e.target.closest('[data-notification-toggle]')) {
+                    closeUserMenu();
+                    var drawer = document.querySelector('[data-notification-drawer]');
+                    var isClosed = drawer ? drawer.classList.contains('translate-x-full') : true;
+                    setNotificationDrawer(isClosed);
+                    return;
+                }
+
+                if (e.target.closest('[data-notification-close]') || e.target.closest('[data-notification-backdrop]')) {
+                    setNotificationDrawer(false);
+                    return;
+                }
                 var userMenuToggle = e.target.closest('[data-user-menu-toggle]');
                 if (userMenuToggle) {
                     var menuRoot = userMenuToggle.closest('[data-user-menu]');
@@ -150,6 +185,7 @@
                 if (e.key === 'Escape') {
                     body.classList.remove('sidebar-open');
                     closeUserMenu();
+                    setNotificationDrawer(false);
                 }
             });
 
