@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AudioPodcast;
-use App\Models\Comment;
 use App\Models\Podcast;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -20,34 +19,33 @@ class DashboardController extends Controller
         /** @var User $currentUser */
         $currentUser = $request->user();
 
-        $allowedRanges = [7, 28, 90];
-        $range = (int) $request->query('range', 7);
-
-        if (! in_array($range, $allowedRanges, true)) {
-            $range = 7;
-        }
-
-        $chartBuckets = match ($range) {
-            28 => ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4'],
-            90 => ['Bln 1', 'Bln 2', 'Bln 3'],
-            default => ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
-        };
+        $chartRanges = [
+            7 => [
+                'short_label' => '7H',
+                'heading' => 'Views YouTube (7 Hari Terakhir)',
+                'subheading' => 'Distribusi penayangan channel per hari',
+                'buckets' => ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+            ],
+            28 => [
+                'short_label' => '28H',
+                'heading' => 'Views YouTube (28 Hari Terakhir)',
+                'subheading' => 'Distribusi penayangan channel per minggu',
+                'buckets' => ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4'],
+            ],
+            90 => [
+                'short_label' => '90H',
+                'heading' => 'Views YouTube (90 Hari Terakhir)',
+                'subheading' => 'Distribusi penayangan channel per bulan',
+                'buckets' => ['Bln 1', 'Bln 2', 'Bln 3'],
+            ],
+        ];
 
         $hasSyncedYouTube = Podcast::query()->whereNotNull('metrics_synced_at')->exists();
 
-        $pendingComments = $currentUser->can('viewAny', Comment::class)
-            ? Comment::query()
-                ->pending()
-                ->with('commentable')
-                ->latest()
-                ->take(5)
-                ->get()
-            : collect();
-
         return view('admin.dashboard.index', [
             'currentUser' => $currentUser,
-            'range' => $range,
-            'chartBuckets' => $chartBuckets,
+            'defaultRange' => 7,
+            'chartRanges' => $chartRanges,
             'metrics' => [
                 'youtube_views' => $hasSyncedYouTube ? (int) Podcast::query()->sum('view_count') : null,
                 'total_podcasts' => Podcast::query()->count(),
@@ -55,7 +53,6 @@ class DashboardController extends Controller
                 'total_audio_podcasts' => AudioPodcast::query()->count(),
                 'published_audio_podcasts' => AudioPodcast::query()->published()->count(),
             ],
-            'pendingComments' => $pendingComments,
             'upcomingPlans' => [],
         ]);
     }

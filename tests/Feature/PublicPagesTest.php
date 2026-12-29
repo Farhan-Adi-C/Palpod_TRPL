@@ -122,6 +122,12 @@ class PublicPagesTest extends TestCase
 
         $this->get(route('audio-podcast'))
             ->assertOk()
+            ->assertSee('Listen all episode Now!')
+            ->assertSee($first->title)
+            ->assertSee($second->title);
+
+        $this->get(route('audio-podcast.show', $first->slug))
+            ->assertOk()
             ->assertSee("https://open.spotify.com/embed/episode/{$first->spotify_episode_id}", false);
 
         $this->get(route('audio-podcast', ['episode' => $second->slug]))

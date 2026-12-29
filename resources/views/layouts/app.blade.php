@@ -13,6 +13,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="group/body min-h-screen overflow-hidden bg-[#141218] font-['Roboto',sans-serif] text-[#e6e0e9] antialiased">
+    <script>
+        if (localStorage.getItem('palpod-public-sidebar') === 'hidden') {
+            document.body.classList.add('sidebar-hidden');
+        }
+    </script>
 
     {{-- Sidebar --}}
     @include('components.sidebar')
@@ -22,7 +27,7 @@
          class="pointer-events-none fixed inset-0 z-40 bg-black/60 opacity-0 transition-opacity duration-200 motion-reduce:transition-none group-[.sidebar-open]/body:pointer-events-auto group-[.sidebar-open]/body:opacity-100 lg:hidden"></div>
 
     {{-- Area utama: tidak ikut scroll halaman, yang scroll hanya panel di dalamnya --}}
-    <div class="fixed inset-y-0 left-0 right-0 p-2.5 pb-0 transition-[left] duration-200 motion-reduce:transition-none lg:left-[230px] lg:group-[.sidebar-hidden]/body:left-0">
+    <div class="fixed inset-y-0 left-0 right-0 p-2.5 pb-0 transition-[left] duration-200 ease-out motion-reduce:transition-none lg:left-[230px] lg:group-[.sidebar-hidden]/body:left-[76px]">
         <div class="h-full overflow-y-auto overflow-x-hidden @yield('container_class', 'rounded-t-[28px] rounded-b-none bg-[#0f0d13]') [scrollbar-color:#36343b_transparent] [scrollbar-width:thin]">
 
             {{-- Topbar (dipisah per halaman) --}}
@@ -41,7 +46,12 @@
             var desktop = window.matchMedia('(min-width: 1024px)');
 
             function toggleSidebar() {
-                body.classList.toggle(desktop.matches ? 'sidebar-hidden' : 'sidebar-open');
+                if (desktop.matches) {
+                    var isHidden = body.classList.toggle('sidebar-hidden');
+                    localStorage.setItem('palpod-public-sidebar', isHidden ? 'hidden' : 'open');
+                } else {
+                    body.classList.toggle('sidebar-open');
+                }
             }
 
             document.addEventListener('click', function (e) {
@@ -53,7 +63,9 @@
             });
 
             document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') body.classList.remove('sidebar-open');
+                if (e.key === 'Escape') {
+                    body.classList.remove('sidebar-open');
+                }
             });
 
             desktop.addEventListener('change', function () {

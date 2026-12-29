@@ -138,9 +138,47 @@
                 var themeBtn = e.target.closest('[data-theme-toggle]');
                 if (themeBtn) {
                     var nextIsDark = !root.classList.contains('dark');
-                    root.classList.toggle('dark', nextIsDark);
-                    localStorage.setItem('palpod-admin-theme', nextIsDark ? 'dark' : 'light');
-                    syncThemeUi();
+                    var applyTheme = function () {
+                        root.classList.toggle('dark', nextIsDark);
+                        localStorage.setItem('palpod-admin-theme', nextIsDark ? 'dark' : 'light');
+                        syncThemeUi();
+                    };
+
+                    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    if (reduceMotion || typeof document.startViewTransition !== 'function') {
+                        applyTheme();
+                        return;
+                    }
+
+                    var rect = themeBtn.getBoundingClientRect();
+                    var x = rect.left + rect.width / 2;
+                    var y = rect.top + rect.height / 2;
+                    var endRadius = Math.hypot(
+                        Math.max(x, window.innerWidth - x),
+                        Math.max(y, window.innerHeight - y)
+                    );
+
+                    root.setAttribute('data-theme-switching', '');
+
+                    var transition = document.startViewTransition(applyTheme);
+                    transition.ready.then(function () {
+                        root.animate(
+                            {
+                                clipPath: [
+                                    'circle(0px at ' + x + 'px ' + y + 'px)',
+                                    'circle(' + endRadius + 'px at ' + x + 'px ' + y + 'px)',
+                                ],
+                            },
+                            {
+                                duration: 420,
+                                easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                                pseudoElement: '::view-transition-new(root)',
+                            }
+                        );
+                    });
+                    transition.finished.finally(function () {
+                        root.removeAttribute('data-theme-switching');
+                    });
                     return;
                 }
 

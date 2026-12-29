@@ -5,26 +5,16 @@
 {{-- Custom Topbar sesuai desain detail page --}}
 @section('topbar')
     <header class="sticky top-0 z-30 flex items-center justify-between bg-[#141218] px-4 py-4 sm:px-6 sm:py-5">
-        {{-- Sisi Kiri: Tombol Back & Hamburger --}}
+        {{-- Sisi Kiri: Tombol Back & Toggle Sidebar Mobile --}}
         <div class="flex items-center gap-3">
             <a href="{{ route('new-release') }}"
                class="flex h-9 w-9 items-center justify-center rounded-full bg-[#211f26] text-[#cac4d0] transition-colors hover:text-white"
                title="Kembali">
                 <span class="material-symbols-rounded !text-[20px]">chevron_left</span>
             </a>
-            <button type="button" data-sidebar-toggle aria-label="Toggle menu" aria-controls="sidebar"
-                    class="shrink-0 text-[#cac4d0] transition-colors hover:text-white lg:hidden">
-                <span class="material-symbols-rounded block">menu</span>
-            </button>
-        </div>
-
-        {{-- Sisi Kanan: Toggle Sidebar --}}
-        <div class="flex items-center gap-2.5">
-            <button type="button"
-                    data-sidebar-toggle
-                    class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#211f26] text-[#cac4d0] transition-colors hover:text-white"
-                    title="Toggle Sidebar">
-                <span class="material-symbols-rounded !text-[18px]">view_sidebar</span>
+            <button type="button" data-sidebar-toggle aria-label="Buka sidebar" aria-controls="sidebar"
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#cac4d0] transition-colors hover:bg-white/[0.08] hover:text-white lg:hidden">
+                <span class="material-symbols-rounded !text-[20px]">grid_layout_side</span>
             </button>
         </div>
     </header>
@@ -83,28 +73,18 @@
                 </div>
             @endif
 
-            {{-- Aksi Nyata: Link Audio Terkait + Bagikan URL --}}
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#2b2930] pb-5">
-                @if ($relatedAudio !== null)
-                    <a href="{{ route('audio-podcast', ['episode' => $relatedAudio->slug]) }}"
+            {{-- Link Audio Terkait --}}
+            @if ($relatedAudio !== null)
+                <div class="mt-5 border-b border-[#2b2930] pb-5">
+                    <a href="{{ route('audio-podcast.show', $relatedAudio->slug) }}"
                        class="inline-flex h-10 items-center gap-2 rounded-full bg-[#211f26] px-4 text-xs font-medium text-[#d0bcff] transition-colors hover:bg-[#2b2930]">
                         <span class="material-symbols-rounded !text-[18px]">mic</span>
                         <span>Dengarkan Versi Audio (Spotify)</span>
                     </a>
-                @else
-                    <span></span>
-                @endif
-
-                <div class="flex items-center gap-2">
-                    <button type="button"
-                            data-copy-share
-                            data-share-url="{{ route('podcast.show', $podcast->slug) }}"
-                            class="inline-flex h-10 items-center gap-2 rounded-full bg-[#d0bcff] px-4 text-xs font-semibold text-[#381e72] transition-colors hover:bg-[#dccdff]">
-                        <span class="material-symbols-rounded icon-filled !text-[16px]">share</span>
-                        <span data-copy-share-label>Bagikan Episode</span>
-                    </button>
                 </div>
-            </div>
+            @else
+                <div class="mt-5 border-b border-[#2b2930]"></div>
+            @endif
         </div>
 
         {{-- ============ Kolom Komentar Pengunjung ============ --}}
@@ -113,25 +93,4 @@
             <x-guest-comments :commentable="$podcast" type="podcast" :comments="$comments" />
         </section>
     </div>
-
-    <script>
-        (function () {
-            var shareBtn = document.querySelector('[data-copy-share]');
-            if (!shareBtn) {
-                return;
-            }
-            var label = shareBtn.querySelector('[data-copy-share-label]');
-            shareBtn.addEventListener('click', function () {
-                var url = shareBtn.getAttribute('data-share-url') || window.location.href;
-                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                    navigator.clipboard.writeText(url).then(function () {
-                        if (label) {
-                            label.textContent = 'Link Disalin!';
-                            setTimeout(function () { label.textContent = 'Bagikan Episode'; }, 2000);
-                        }
-                    });
-                }
-            });
-        })();
-    </script>
 @endsection

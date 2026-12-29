@@ -94,40 +94,51 @@
         <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
 
             {{-- Views Chart in Selected Time Range --}}
-            <div class="flex flex-col justify-between rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-6 lg:col-span-7">
+            <div class="flex flex-col justify-between rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-6 lg:col-span-7"
+                 data-youtube-views>
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base font-semibold text-[var(--adm-text)]">
-                            Views YouTube ({{ $range }} Hari Terakhir)
+                        <h2 class="text-base font-semibold text-[var(--adm-text)]" data-views-heading>
+                            {{ $chartRanges[$defaultRange]['heading'] }}
                         </h2>
-                        <p class="mt-0.5 text-xs text-[var(--adm-text-muted)]">
-                            Distribusi penayangan channel per {{ $range === 7 ? 'hari' : ($range === 28 ? 'minggu' : 'bulan') }}
+                        <p class="mt-0.5 text-xs text-[var(--adm-text-muted)]" data-views-subheading>
+                            {{ $chartRanges[$defaultRange]['subheading'] }}
                         </p>
                     </div>
 
-                    {{-- Real working range switcher --}}
-                    <div class="inline-flex rounded-full border border-[var(--adm-border)] bg-[var(--adm-panel)] p-1 text-xs">
-                        @foreach ([7 => '7H', 28 => '28H', 90 => '90H'] as $days => $shortLabel)
-                            <a href="{{ route('admin.dashboard', ['range' => $days]) }}"
-                               class="rounded-full px-3 py-1 font-medium transition-colors {{ $range === $days ? 'bg-[var(--adm-accent)] text-[var(--adm-on-accent)]' : 'text-[var(--adm-text-muted)] hover:text-[var(--adm-text)]' }}">
-                                {{ $shortLabel }}
-                            </a>
+                    {{-- Client-side range switcher (tanpa query string URL) --}}
+                    <div class="inline-flex rounded-full border border-[var(--adm-border)] bg-[var(--adm-panel)] p-1 text-xs" role="tablist" aria-label="Rentang waktu Views YouTube">
+                        @foreach ($chartRanges as $days => $config)
+                            <button type="button"
+                                    role="tab"
+                                    aria-selected="{{ $defaultRange === $days ? 'true' : 'false' }}"
+                                    data-views-tab="{{ $days }}"
+                                    data-views-heading-text="{{ $config['heading'] }}"
+                                    data-views-subheading-text="{{ $config['subheading'] }}"
+                                    class="rounded-full px-3 py-1 font-medium transition-colors {{ $defaultRange === $days ? 'bg-[var(--adm-accent)] text-[var(--adm-on-accent)]' : 'text-[var(--adm-text-muted)] hover:text-[var(--adm-text)]' }}">
+                                {{ $config['short_label'] }}
+                            </button>
                         @endforeach
                     </div>
                 </div>
 
                 {{-- Pill-Bar Chart Canvas (Hatched placeholders until Fase 4 sync runs) --}}
                 <div class="mt-6">
-                    <div class="grid h-48 items-end gap-3 px-2" style="grid-template-columns: repeat({{ count($chartBuckets) }}, minmax(0, 1fr));">
-                        @foreach ($chartBuckets as $bucket)
-                            <div class="flex h-full flex-col items-center justify-end gap-2">
-                                <div class="chart-hatched w-full max-w-[46px] rounded-full border border-dashed border-[var(--adm-border)]"
-                                     style="height: 36%;"
-                                     title="{{ $bucket }}: Belum ada data snapshot"></div>
-                                <span class="text-[11px] font-medium text-[var(--adm-text-subtle)]">{{ $bucket }}</span>
+                    @foreach ($chartRanges as $days => $config)
+                        <div data-views-panel="{{ $days }}"
+                             class="{{ $defaultRange === $days ? '' : 'hidden' }}">
+                            <div class="grid h-48 items-end gap-3 px-2" style="grid-template-columns: repeat({{ count($config['buckets']) }}, minmax(0, 1fr));">
+                                @foreach ($config['buckets'] as $bucket)
+                                    <div class="flex h-full flex-col items-center justify-end gap-2">
+                                        <div class="chart-hatched w-full max-w-[46px] rounded-full border border-dashed border-[var(--adm-border)]"
+                                             style="height: 36%;"
+                                             title="{{ $bucket }}: Belum ada data snapshot"></div>
+                                        <span class="text-[11px] font-medium text-[var(--adm-text-subtle)]">{{ $bucket }}</span>
+                                    </div>
+                                @endforeach
                             </div>
-                        @endforeach
-                    </div>
+                        </div>
+                    @endforeach
 
                     <div class="mt-4 flex items-center justify-between rounded-xl border border-[var(--adm-border)] bg-[var(--adm-panel)] px-3.5 py-2.5 text-xs text-[var(--adm-text-muted)]">
                         <span>Belum ada snapshot harian YouTube Analytics.</span>
@@ -190,83 +201,26 @@
             </div>
         </section>
 
-        {{-- Row 3: Compact Table (Default: Unapproved Comments | Switchable to Podcast Plans) --}}
-        <section class="rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-6" data-dashboard-tabs>
-            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        {{-- Row 3: Rencana Podcast Table --}}
+        <section class="rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-6">
+            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
-                    <h2 class="text-base font-semibold text-[var(--adm-text)]">Antrean Terbaru</h2>
+                    <h2 class="text-base font-semibold text-[var(--adm-text)]">Rencana Podcast</h2>
                     <p class="mt-0.5 text-xs text-[var(--adm-text-muted)]">
-                        Komentar pengunjung yang menunggu persetujuan atau jadwal rencana podcast terbaru
+                        Jadwal produksi dan rencana episode podcast terbaru
                     </p>
                 </div>
-
-                <div class="inline-flex self-start rounded-full border border-[var(--adm-border)] bg-[var(--adm-panel)] p-1 text-xs">
-                    <button type="button"
-                            data-tab-btn="comments"
-                            class="rounded-full bg-[var(--adm-accent)] px-3.5 py-1.5 font-medium text-[var(--adm-on-accent)] transition-colors">
-                        Komentar Belum Disetujui
-                    </button>
-                    <button type="button"
-                            data-tab-btn="plans"
-                            class="rounded-full px-3.5 py-1.5 font-medium text-[var(--adm-text-muted)] transition-colors hover:text-[var(--adm-text)]">
-                        Rencana Podcast
-                    </button>
-                </div>
+                <span class="self-start rounded-full border border-[var(--adm-border)] bg-[var(--adm-panel)] px-3 py-1 text-[11px] font-medium text-[var(--adm-text-subtle)] sm:self-auto">
+                    Fase 3
+                </span>
             </div>
 
-            {{-- Tab 1 (Default): Pending Comments Table --}}
-            <div class="mt-4 overflow-x-auto" data-tab-panel="comments">
-                <table class="w-full text-left text-sm">
-                    <thead class="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-subtle)]">
-                        <tr>
-                            <th class="pb-3 pr-4 font-medium">Pengomentar</th>
-                            <th class="pb-3 pr-4 font-medium">Episode</th>
-                            <th class="pb-3 pr-4 font-medium">Komentar</th>
-                            <th class="pb-3 font-medium text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[var(--adm-border)]/70">
-                        @forelse ($pendingComments as $comment)
-                            <tr>
-                                <td class="py-3.5 pr-4 align-top">
-                                    <p class="font-medium text-[var(--adm-text)]">{{ $comment->author_name }}</p>
-                                    <p class="text-[11px] text-[var(--adm-text-subtle)]">{{ $comment->created_at?->diffForHumans() }}</p>
-                                </td>
-                                <td class="py-3.5 pr-4 align-top text-xs text-[var(--adm-text-muted)]">
-                                    {{ $comment->commentable?->title ?? 'Episode dihapus' }}
-                                </td>
-                                <td class="py-3.5 pr-4 align-top">
-                                    <p class="max-w-md truncate text-xs text-[var(--adm-text)]">{{ $comment->body }}</p>
-                                </td>
-                                <td class="py-3.5 text-right align-top">
-                                    <a href="{{ route('admin.comments.index') }}"
-                                       class="inline-flex h-7 items-center rounded-full border border-[var(--adm-border)] bg-[var(--adm-panel)] px-3 text-xs font-medium text-[var(--adm-accent)] hover:border-[var(--adm-accent)]">
-                                        Moderasi
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="py-8 text-center text-xs text-[var(--adm-text-muted)]">
-                                    @can('viewAny', \App\Models\Comment::class)
-                                        Tidak ada komentar yang menunggu persetujuan saat ini.
-                                    @else
-                                        Antrean moderasi komentar hanya dikelola oleh Super Admin dan Tim Konten.
-                                    @endcan
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            {{-- Tab 2: Podcast Plans Table --}}
-            <div class="mt-4 hidden overflow-x-auto" data-tab-panel="plans">
+            <div class="mt-4 overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-[var(--adm-border)] text-xs uppercase tracking-wider text-[var(--adm-text-subtle)]">
                         <tr>
                             <th class="pb-3 pr-4 font-medium">Tema Podcast</th>
-                            <th class="pb-3 pr-4 font-medium">Host & Guest</th>
+                            <th class="pb-3 pr-4 font-medium">Host &amp; Guest</th>
                             <th class="pb-3 pr-4 font-medium">Jadwal</th>
                             <th class="pb-3 font-medium text-right">Status</th>
                         </tr>
@@ -353,25 +307,35 @@
                 renderCalendar();
             }
 
-            // 2. Compact Table Tab Switcher
-            var tabRoot = document.querySelector('[data-dashboard-tabs]');
-            if (tabRoot) {
-                var buttons = tabRoot.querySelectorAll('[data-tab-btn]');
-                var panels = tabRoot.querySelectorAll('[data-tab-panel]');
+            // 2. YouTube Views Range Tab Switcher (tanpa query string URL)
+            var viewsRoot = document.querySelector('[data-youtube-views]');
+            if (viewsRoot) {
+                var viewsButtons = viewsRoot.querySelectorAll('[data-views-tab]');
+                var viewsPanels = viewsRoot.querySelectorAll('[data-views-panel]');
+                var viewsHeading = viewsRoot.querySelector('[data-views-heading]');
+                var viewsSubheading = viewsRoot.querySelector('[data-views-subheading]');
 
-                buttons.forEach(function (btn) {
+                viewsButtons.forEach(function (btn) {
                     btn.addEventListener('click', function () {
-                        var target = btn.getAttribute('data-tab-btn');
+                        var target = btn.getAttribute('data-views-tab');
 
-                        buttons.forEach(function (b) {
-                            var active = b.getAttribute('data-tab-btn') === target;
+                        if (viewsHeading) {
+                            viewsHeading.textContent = btn.getAttribute('data-views-heading-text') || '';
+                        }
+                        if (viewsSubheading) {
+                            viewsSubheading.textContent = btn.getAttribute('data-views-subheading-text') || '';
+                        }
+
+                        viewsButtons.forEach(function (b) {
+                            var active = b.getAttribute('data-views-tab') === target;
+                            b.setAttribute('aria-selected', String(active));
                             b.className = active
-                                ? 'rounded-full bg-[var(--adm-accent)] px-3.5 py-1.5 font-medium text-[var(--adm-on-accent)] transition-colors'
-                                : 'rounded-full px-3.5 py-1.5 font-medium text-[var(--adm-text-muted)] transition-colors hover:text-[var(--adm-text)]';
+                                ? 'rounded-full bg-[var(--adm-accent)] px-3 py-1 font-medium text-[var(--adm-on-accent)] transition-colors'
+                                : 'rounded-full px-3 py-1 font-medium text-[var(--adm-text-muted)] transition-colors hover:text-[var(--adm-text)]';
                         });
 
-                        panels.forEach(function (p) {
-                            p.classList.toggle('hidden', p.getAttribute('data-tab-panel') !== target);
+                        viewsPanels.forEach(function (p) {
+                            p.classList.toggle('hidden', p.getAttribute('data-views-panel') !== target);
                         });
                     });
                 });

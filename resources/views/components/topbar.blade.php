@@ -1,13 +1,18 @@
 {{-- Topbar Component (search bar) --}}
-<header class="sticky top-0 z-30 bg-[#0f0d13] px-4 py-4 sm:px-6 sm:py-6">
+<header class="sticky top-0 z-30 flex items-center gap-3 bg-[#0f0d13] px-4 py-4 sm:px-6 sm:py-6">
+    {{-- Tombol buka sidebar khusus mobile --}}
+    <button type="button"
+            data-sidebar-toggle
+            aria-label="Buka sidebar"
+            aria-controls="sidebar"
+            title="Buka Sidebar"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#cac4d0] transition-colors hover:bg-white/[0.08] hover:text-white lg:hidden">
+        <span class="material-symbols-rounded !text-[20px]">grid_layout_side</span>
+    </button>
+
     <form method="GET"
           action="{{ route('new-release') }}"
-          class="flex h-12 w-full items-center gap-4 rounded-full bg-[#2b2930] px-4 sm:w-[360px]">
-
-        <button type="button" data-sidebar-toggle aria-label="Toggle menu" aria-controls="sidebar"
-                class="shrink-0 text-[#cac4d0] transition-colors hover:text-white">
-            <span class="material-symbols-rounded block">menu</span>
-        </button>
+          class="flex h-12 w-full items-center gap-4 rounded-full bg-[#2b2930] px-5 sm:w-[360px]">
 
         {{-- Search Input --}}
         <input type="text"

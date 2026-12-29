@@ -10,7 +10,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class AudioPodcast extends Model
 {
@@ -97,15 +100,56 @@ class AudioPodcast extends Model
     }
 
     /**
-     * Get the public URL for the uploaded cover image if present.
+     * Get the public URL for the uploaded cover image, or fall back to Spotify embed artwork.
      */
     public function coverImageUrl(): ?string
     {
-        if (empty($this->cover_image_path)) {
+        if (! empty($this->cover_image_path)) {
+            return Storage::disk('public')->url($this->cover_image_path);
+        }
+
+        return $this->spotifyEmbedThumbnailUrl();
+    }
+
+    /**
+     * Resolve and cache the episode artwork URL from Spotify's public oEmbed endpoint.
+     */
+    public function spotifyEmbedThumbnailUrl(): ?string
+    {
+        if (empty($this->spotify_episode_id) || app()->runningUnitTests()) {
             return null;
         }
 
-        return Storage::disk('public')->url($this->cover_image_path);
+        $cacheKey = "spotify_oembed_thumb_{$this->spotify_episode_id}";
+        $cached = Cache::get($cacheKey);
+
+        if (is_string($cached) && $cached !== '') {
+            return $cached;
+        }
+
+        try {
+            $response = Http::timeout(3)
+                ->acceptJson()
+                ->get('https://open.spotify.com/oembed', [
+                    'url' => "https://open.spotify.com/episode/{$this->spotify_episode_id}",
+                ]);
+
+            if (! $response->successful()) {
+                return null;
+            }
+
+            $thumbnailUrl = $response->json('thumbnail_url');
+
+            if (! is_string($thumbnailUrl) || $thumbnailUrl === '') {
+                return null;
+            }
+
+            Cache::put($cacheKey, $thumbnailUrl, now()->addDays(7));
+
+            return $thumbnailUrl;
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**

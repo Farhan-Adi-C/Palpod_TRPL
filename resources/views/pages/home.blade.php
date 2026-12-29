@@ -148,7 +148,7 @@
                         {{-- Teks --}}
                         <div class="min-w-0 flex-1">
                             <h4 class="truncate text-base leading-6 text-[#e6e0e9] sm:text-xl sm:leading-7">
-                                <a href="{{ route('audio-podcast', ['episode' => $audio->slug]) }}" class="hover:text-[#d0bcff]">
+                                <a href="{{ route('audio-podcast.show', $audio->slug) }}" class="hover:text-[#d0bcff]">
                                     {{ $audio->title }}
                                 </a>
                             </h4>
@@ -166,7 +166,7 @@
                         </div>
 
                         {{-- Tombol Play --}}
-                        <a href="{{ route('audio-podcast', ['episode' => $audio->slug]) }}"
+                        <a href="{{ route('audio-podcast.show', $audio->slug) }}"
                            aria-label="Putar {{ $audio->title }}"
                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#d0bcff] text-[#381e72] transition-colors hover:bg-[#dccdff] sm:h-14 sm:w-14">
                             <span class="material-symbols-rounded icon-filled">play_arrow</span>
